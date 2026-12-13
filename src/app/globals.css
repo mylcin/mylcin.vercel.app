@@ -1,0 +1,1141 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens
+ * ─────────────
+ * Tailwind's default palette, type scale, radii, shadows and easings are reset
+ * so only the tokens below exist as utilities. If a value isn't here, it isn't
+ * part of the system.
+ *
+ * Type:    Archivo (reading) + Kode Mono (titles, chrome, meta, code).
+ * Color:   a quiet terminal: green-black and cool paper, one accent (phosphor
+ *          green) used for focus, cursor, hover and "you are here". Status
+ *          colors appear only as small dots.
+ * Texture: a faint dot grid behind the page, fading out as it goes down.
+ * Radius:  sm (3px) for small inline things, md (6px) for surfaces & controls.
+ * Motion:  only state changes move. fast = hover/press, base = reveal/swap,
+ *          slow = overlays & page transitions. See the "Motion" section.
+ */
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-raised: var(--bg-raised);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-faint: var(--fg-faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-err: var(--err);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-*: initial;
+  --font-sans:
+    var(--font-archivo), ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
+  --font-mono:
+    var(--font-kode-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+@theme {
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.3125rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: clamp(1.3125rem, 1.1rem + 0.9vw, 1.75rem);
+  --text-xl--line-height: 1.3;
+  --text-2xl: clamp(2rem, 1.55rem + 1.8vw, 2.75rem);
+  --text-2xl--line-height: 1.12;
+  --text-2xl--letter-spacing: -0.025em;
+  --text-display: clamp(2.5rem, 1.4rem + 4.2vw, 4.75rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.035em;
+
+  --radius-*: initial;
+  --radius-sm: 3px;
+  --radius-md: 6px;
+
+  --shadow-*: initial;
+  --shadow-overlay:
+    0 1px 0 var(--line), 0 24px 64px -20px oklch(0.12 0.02 170 / 0.45);
+
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --container-*: initial;
+  --container-page: 70rem;
+  /* Reading measure. Not `prose`: Tailwind ships a built-in max-w-prose (65ch)
+     that would silently win. */
+  --container-measure: 40rem;
+
+  --animate-*: initial;
+  --animate-swap: swap var(--dur-base) var(--ease-out) both;
+
+  /* Content replaced in place (the project preview): a short settle. */
+  @keyframes swap {
+    from {
+      opacity: 0;
+      translate: 0 3px;
+    }
+  }
+}
+
+:root {
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+
+  /* Corners cut off at the top right and bottom left, the site's one shape. */
+  --cut-sm: polygon(
+    0 0,
+    calc(100% - 6px) 0,
+    100% 6px,
+    100% 100%,
+    6px 100%,
+    0 calc(100% - 6px)
+  );
+  --cut-md: polygon(
+    0 0,
+    calc(100% - 8px) 0,
+    100% 8px,
+    100% 100%,
+    8px 100%,
+    0 calc(100% - 8px)
+  );
+
+  --bg: oklch(0.977 0.005 165);
+  --bg-raised: oklch(0.952 0.008 165);
+  --fg: oklch(0.23 0.016 172);
+  --fg-muted: oklch(0.47 0.016 172);
+  --fg-faint: oklch(0.63 0.014 172);
+  --line: oklch(0.23 0.016 172 / 0.11);
+  --line-strong: oklch(0.23 0.016 172 / 0.24);
+  --accent: oklch(0.62 0.15 155);
+  --accent-ink: oklch(0.48 0.12 158);
+  --on-accent: oklch(0.99 0.004 165);
+  --selection: oklch(0.62 0.15 155 / 0.2);
+  --backdrop: oklch(0.2 0.015 172 / 0.3);
+  --glow: transparent;
+  --grid-dot: oklch(0.23 0.016 172 / 0.09);
+  --scanline: oklch(0.23 0.016 172 / 0.035);
+  --ok: oklch(0.56 0.13 150);
+  --warn: oklch(0.66 0.14 72);
+  --err: oklch(0.55 0.19 27);
+
+  --code-foreground: var(--fg);
+  --code-background: transparent;
+  --code-token-comment: var(--fg-muted);
+  --code-token-keyword: var(--accent-ink);
+  --code-token-string: oklch(0.52 0.11 70);
+  --code-token-string-expression: oklch(0.52 0.11 70);
+  --code-token-constant: oklch(0.48 0.1 230);
+  --code-token-function: oklch(0.45 0.1 300);
+  --code-token-parameter: var(--fg);
+  --code-token-punctuation: var(--fg-muted);
+  --code-token-link: var(--accent-ink);
+
+  color-scheme: light;
+}
+
+/* Dark palette. Duplicated below for visitors without JavaScript (no
+   data-theme attribute), who follow the OS instead — keep the two in sync. */
+[data-theme='dark'] {
+  --bg: oklch(0.17 0.009 175);
+  --bg-raised: oklch(0.205 0.011 175);
+  --fg: oklch(0.93 0.012 160);
+  --fg-muted: oklch(0.74 0.016 165);
+  --fg-faint: oklch(0.55 0.016 170);
+  --line: oklch(0.93 0.012 160 / 0.1);
+  --line-strong: oklch(0.93 0.012 160 / 0.2);
+  --accent: oklch(0.82 0.15 155);
+  --accent-ink: oklch(0.85 0.13 158);
+  --on-accent: oklch(0.17 0.02 170);
+  --selection: oklch(0.82 0.15 155 / 0.25);
+  --backdrop: oklch(0.08 0.01 175 / 0.6);
+  --glow: oklch(0.82 0.15 155 / 0.35);
+  --grid-dot: oklch(0.93 0.012 160 / 0.07);
+  --scanline: oklch(0 0 0 / 0.22);
+  --ok: oklch(0.8 0.14 152);
+  --warn: oklch(0.83 0.13 80);
+  --err: oklch(0.72 0.16 25);
+
+  --code-token-string: oklch(0.83 0.11 80);
+  --code-token-string-expression: oklch(0.83 0.11 80);
+  --code-token-constant: oklch(0.8 0.1 215);
+  --code-token-function: oklch(0.82 0.08 300);
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: oklch(0.17 0.009 175);
+    --bg-raised: oklch(0.205 0.011 175);
+    --fg: oklch(0.93 0.012 160);
+    --fg-muted: oklch(0.74 0.016 165);
+    --fg-faint: oklch(0.55 0.016 170);
+    --line: oklch(0.93 0.012 160 / 0.1);
+    --line-strong: oklch(0.93 0.012 160 / 0.2);
+    --accent: oklch(0.82 0.15 155);
+    --accent-ink: oklch(0.85 0.13 158);
+    --on-accent: oklch(0.17 0.02 170);
+    --selection: oklch(0.82 0.15 155 / 0.25);
+    --backdrop: oklch(0.08 0.01 175 / 0.6);
+    --glow: oklch(0.82 0.15 155 / 0.35);
+    --grid-dot: oklch(0.93 0.012 160 / 0.07);
+    --scanline: oklch(0 0 0 / 0.22);
+    --ok: oklch(0.8 0.14 152);
+    --warn: oklch(0.83 0.13 80);
+    --err: oklch(0.72 0.16 25);
+
+    --code-token-string: oklch(0.83 0.11 80);
+    --code-token-string-expression: oklch(0.83 0.11 80);
+    --code-token-constant: oklch(0.8 0.1 215);
+    --code-token-function: oklch(0.82 0.08 300);
+
+    color-scheme: dark;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5rem;
+
+    /* In-page links (the blog outline, footnotes) glide to their target.
+       data-scroll-behavior on <html> lets Next.js keep route changes
+       instant, and reduced motion turns this off below. */
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    /* Nothing that flies off the page (the name's easter egg) scrolls it. */
+    overflow-x: clip;
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: var(--selection);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  /* Titles are set in mono, like the prompt they answer to. */
+  h1 {
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
+  }
+
+  /* A faint dot grid behind everything, fading out down the page so long
+     reads stay calm. Fixed, so it never scrolls with the text. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: -12px -12px;
+    mask-image: linear-gradient(to bottom, black, transparent 85%);
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
+  }
+
+  /* Numbers in mono chrome line up; in prose they flow. */
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ── Primitives ───────────────────────────────────────────────────────────── */
+
+/* Inline text link: quiet underline that picks up the accent on hover. */
+@utility link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--line-strong);
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    text-decoration-color var(--dur-fast) var(--ease-out);
+
+  &:hover {
+    color: var(--accent-ink);
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Blinking block cursor after a title. Holds still for reduced motion. */
+@utility cursor {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.82em;
+  margin-left: 0.14em;
+  vertical-align: -0.04em;
+  background: var(--accent);
+  box-shadow: 0 0 14px var(--glow);
+  animation: blink 1.1s steps(1, end) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* A small control with a cut corner: `lang EN`. */
+@utility chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 1.875rem;
+  padding-inline: 0.625rem;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in oklch, var(--fg) 4%, transparent);
+  clip-path: var(--cut-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1;
+  color: var(--fg-muted);
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out);
+
+  &:hover {
+    color: var(--fg);
+  }
+}
+
+/* Man-page section label: small mono caps. */ /* Man-page section label: small mono caps. */
+@utility label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+/* Dotted leader between a title and its metadata, like a table of contents. */
+@utility leader {
+  flex: 1 1 1.5rem;
+  min-width: 1.5rem;
+  align-self: baseline;
+  border-bottom: 1px dotted var(--fg-faint);
+  translate: 0 -0.3em;
+}
+
+/* Forward-pointing arrows nudge on hover of their `.group`. The one motion
+   used for "go somewhere" links across the site. */
+@utility nudge {
+  display: inline-block;
+  transition: translate var(--dur-fast) var(--ease-out);
+
+  :where(.group):hover &,
+  :where(.group):focus-visible & {
+    translate: var(--nudge, 0.2em) 0;
+  }
+}
+
+@layer components {
+  /* Two-column man-page layout: label gutter + content. */
+  .sections {
+    display: grid;
+    row-gap: 3.5rem;
+
+    @media (width >= 48rem) {
+      row-gap: 4.5rem;
+    }
+  }
+
+  .section {
+    display: grid;
+    row-gap: 0.75rem;
+
+    @media (width >= 48rem) {
+      grid-template-columns: 9rem minmax(0, 1fr);
+      column-gap: 2.5rem;
+    }
+
+    @media (width >= 64rem) {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      column-gap: 3rem;
+    }
+  }
+
+  .section > .label {
+    padding-top: 0.35em;
+  }
+
+  /* The home link. Hovered, the name slides out over the breadcrumbs, which
+     slide away under it; leaving, both wait a beat, then reverse. Once out,
+     the name is part of the link, so moving onto it keeps it open. */
+  .logo-badge {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 1.875rem;
+    clip-path: var(--cut-md);
+    background: var(--accent);
+    box-shadow: 0 0 18px var(--glow);
+    color: var(--on-accent);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    transition: filter var(--dur-base) var(--ease-out);
+  }
+
+  /* Starts at the badge's edge, its padding bridging the gap, so the pointer
+     never falls between the two. */
+  .logo-name {
+    position: absolute;
+    z-index: 1;
+    left: 100%;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0.375rem 0.5rem 0.375rem 0.75rem;
+    pointer-events: none;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    white-space: pre;
+    color: var(--fg);
+    opacity: 0;
+    translate: -0.375rem 0;
+    clip-path: inset(0 100% 0 0);
+    transition:
+      clip-path var(--dur-slow) var(--ease-out) 80ms,
+      translate var(--dur-slow) var(--ease-out) 80ms,
+      opacity var(--dur-base) var(--ease-out) 80ms;
+  }
+
+  .logo-caret {
+    width: 0.5rem;
+    height: 1rem;
+    background: var(--accent);
+  }
+
+  .crumbs {
+    transition:
+      opacity var(--dur-base) var(--ease-out) 80ms,
+      translate var(--dur-slow) var(--ease-out) 80ms;
+  }
+
+  .logo:is(:hover, :focus-visible) {
+    .logo-badge {
+      filter: brightness(1.12);
+    }
+
+    .logo-name {
+      opacity: 1;
+      translate: 0 0;
+      clip-path: inset(0 -1rem 0 0);
+      pointer-events: auto;
+      transition-delay: 0ms;
+    }
+
+    .logo-caret {
+      animation: blink 1s steps(1, end) var(--dur-slow) infinite;
+    }
+  }
+
+  .brand:has(.logo:is(:hover, :focus-visible)) .crumbs {
+    opacity: 0;
+    translate: 0.75rem 0;
+    pointer-events: none;
+    transition-delay: 0ms;
+  }
+
+  /* A project's screenshot: framed, corners cut, a title bar on top. */
+  .project-cover {
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    background: var(--bg-raised);
+    clip-path: var(--cut-md);
+  }
+
+  .project-cover-bar {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--fg-muted);
+  }
+
+  /* The home page's name and its easter egg (see <NameEgg>): letters that
+     can move, the lit one glowing and heating up as it's hit. Not
+     selectable, so hitting a letter never selects the name; aimed at with a
+     crosshair. */
+  .name-egg {
+    cursor: crosshair;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .name-egg-letter {
+    display: inline-block;
+    transform-origin: 50% 100%;
+    transition:
+      color var(--dur-base) var(--ease-out),
+      text-shadow var(--dur-base) var(--ease-out);
+
+    &[data-lit] {
+      cursor: pointer;
+      color: var(--accent);
+      text-shadow: 0 0 18px var(--glow);
+    }
+
+    &[data-hits='3'] {
+      color: var(--warn);
+    }
+
+    &[data-hits='4'] {
+      color: var(--err);
+      text-shadow: 0 0 22px var(--err);
+    }
+  }
+
+  /* Knocked down: above the page it falls through, turning about its middle
+     (the cursor's blink is paused inline, see <NameEgg>). */
+  .name-egg-falling {
+    position: relative;
+    z-index: 60;
+    transform-origin: 50% 50%;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .name-egg-note {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: 400;
+    letter-spacing: 0;
+    white-space: nowrap;
+    color: var(--accent-ink);
+  }
+
+  .chip-value {
+    min-width: 2ch;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--accent-ink);
+  }
+
+  /* The theme switch: a block that sits on the sun or the moon. */
+  .theme-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 3.625rem;
+    height: 1.875rem;
+    padding-inline: 0.5rem;
+    border: 1px solid var(--line-strong);
+    background: color-mix(in oklch, var(--fg) 4%, transparent);
+    clip-path: var(--cut-sm);
+    color: var(--fg-faint);
+  }
+
+  .theme-switch:hover {
+    color: var(--fg-muted);
+  }
+
+  .theme-switch-thumb {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 1.375rem;
+    height: calc(100% - 8px);
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--glow);
+    transition: translate 420ms cubic-bezier(0.7, -0.4, 0.3, 1.4);
+  }
+
+  :where([data-theme='dark']) .theme-switch-thumb {
+    translate: 1.75rem 0;
+  }
+
+  .theme-switch-thumb.glitch {
+    animation: thumb-glitch 420ms steps(6, end);
+  }
+}
+
+@keyframes thumb-glitch {
+  20% {
+    clip-path: inset(0 0 55% 0);
+  }
+  40% {
+    clip-path: inset(40% 0 0 0);
+    scale: 1.25 0.7;
+  }
+  60% {
+    clip-path: inset(0 0 20% 0);
+  }
+  80% {
+    scale: 0.8 1.2;
+  }
+}
+
+/* Section labels (and any `label comment`) read like comments in code:
+   `// description`. In the utilities layer, so they win over the `label`
+   utility they refine. */
+@layer utilities {
+  .section > .label,
+  .label.comment {
+    letter-spacing: 0;
+    text-transform: lowercase;
+    color: var(--accent-ink);
+  }
+
+  /* Floated, so it sits on the first line even when the label is a stack of
+     lines (a post's date and reading time). */
+  .section > .label::before,
+  .label.comment::before {
+    content: '//';
+    float: left;
+    margin-right: 0.6em;
+  }
+}
+
+/* ── Article typography ───────────────────────────────────────────────────── */
+
+@layer components {
+  .prose {
+    font-size: 1.125rem;
+    line-height: 1.7;
+    hyphens: auto;
+
+    @media (width >= 48rem) {
+      font-size: 1.1875rem;
+    }
+
+    & > * + * {
+      margin-top: 1.25em;
+    }
+
+    & h2 {
+      margin-top: 2.2em;
+      font-size: var(--text-xl);
+      line-height: var(--text-xl--line-height);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    & h3 {
+      margin-top: 1.8em;
+      font-size: var(--text-lg);
+      line-height: var(--text-lg--line-height);
+      font-weight: 600;
+    }
+
+    & h2 + *,
+    & h3 + * {
+      margin-top: 0.6em;
+    }
+
+    & strong {
+      font-weight: 600;
+    }
+
+    & ul,
+    & ol {
+      padding-left: 1.4em;
+    }
+
+    & ul {
+      list-style: none;
+
+      & > li {
+        position: relative;
+      }
+
+      & > li::before {
+        content: '–';
+        position: absolute;
+        left: -1.1em;
+        color: var(--fg-faint);
+      }
+    }
+
+    & ol {
+      list-style: decimal;
+
+      & > li::marker {
+        font-family: var(--font-mono);
+        font-size: 0.8em;
+        color: var(--fg-muted);
+      }
+    }
+
+    & li + li {
+      margin-top: 0.4em;
+    }
+
+    & blockquote {
+      border-left: 2px solid var(--accent);
+      padding-left: 1.1em;
+      color: var(--fg-muted);
+      font-style: italic;
+    }
+
+    & hr {
+      border: 0;
+      height: 1px;
+      background: var(--line);
+      margin-block: 2.5em;
+    }
+
+    & :not(pre) > code {
+      font-size: 0.82em;
+      padding: 0.12em 0.35em;
+      border-radius: var(--radius-sm);
+      background: var(--bg-raised);
+      box-shadow: inset 0 0 0 1px var(--line);
+      overflow-wrap: anywhere;
+    }
+
+    & table {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      border-collapse: collapse;
+    }
+
+    & th,
+    & td {
+      text-align: left;
+      padding: 0.5rem 0.75rem 0.5rem 0;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    & th {
+      font-weight: 500;
+      color: var(--fg-muted);
+    }
+
+    & img {
+      border-radius: var(--radius-md);
+    }
+
+    /* GFM footnotes */
+    & .footnotes {
+      margin-top: 3em;
+      font-size: var(--text-sm);
+      color: var(--fg-muted);
+    }
+  }
+
+  /* Code blocks (rehype-pretty-code output, wrapped by <CodeBlock>) */
+  .code-block pre {
+    overflow-x: auto;
+    padding: 1rem 1.1rem;
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    tab-size: 2;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  .code-block code {
+    display: grid;
+    min-width: max-content;
+  }
+
+  .code-block [data-line] {
+    padding-inline: 0.1rem;
+  }
+
+  .code-block [data-highlighted-line] {
+    background: var(--selection);
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+
+  .code-block [data-highlighted-chars] {
+    background: var(--selection);
+    border-radius: var(--radius-sm);
+  }
+}
+
+/* ── Motion ───────────────────────────────────────────────────────────────── */
+
+/* Route changes: old page steps out quickly, new page settles in. The header
+   stays put so there is one fixed reference point. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+::view-transition-old(.page) {
+  animation: var(--dur-fast) var(--ease-out) both vt-fade reverse;
+}
+
+::view-transition-new(.page) {
+  animation:
+    var(--dur-base) var(--ease-out) 60ms both vt-fade,
+    var(--dur-slow) var(--ease-out) both vt-rise;
+}
+
+/* A title that exists on both pages travels between them (list → detail). */
+::view-transition-group(.morph) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-in-out);
+}
+
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-rise {
+  from {
+    translate: 0 6px;
+  }
+}
+
+/* Article reading progress: driven by scroll position, no JavaScript. Hidden
+   where scroll timelines aren't supported, and for reduced motion. */
+.reading-progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reading-progress {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 60;
+      height: 2px;
+      background: var(--accent);
+      transform-origin: 0 50%;
+      animation: reading-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+@keyframes reading-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ── Console ──────────────────────────────────────────────────────────────── */
+
+/* The panel rolls down from the top of the screen and back up, like a
+   drop-down terminal. Clipped wider than itself so its shadow shows. */
+.console-panel {
+  clip-path: inset(0 -4rem 100% -4rem);
+  opacity: 0;
+  transition:
+    clip-path var(--dur-slow) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out),
+    display var(--dur-slow) allow-discrete,
+    overlay var(--dur-slow) allow-discrete;
+
+  &[open] {
+    clip-path: inset(0 -4rem -4rem -4rem);
+    opacity: 1;
+
+    @starting-style {
+      clip-path: inset(0 -4rem 100% -4rem);
+      opacity: 0;
+    }
+  }
+
+  /* Faint scan lines over the whole panel, as on a CRT. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0 2px,
+      var(--scanline) 2px 3px
+    );
+  }
+}
+
+/* Output prints in (see <Printout>): line by line behind a scan bar, or a
+   letter at a time behind a block cursor, glowing as it lands. Nothing stays
+   clipped afterwards, so focus rings and selections are untouched. */
+.printout {
+  position: relative;
+}
+
+.printout.printing {
+  animation:
+    var(--print) steps(var(--steps), jump-start) var(--print-delay) backwards
+      print-down,
+    900ms var(--ease-out) var(--print-delay) backwards phosphor;
+}
+
+.printout.printing-line {
+  width: fit-content;
+  max-width: 100%;
+  animation:
+    var(--print) steps(var(--steps), jump-start) var(--print-delay) backwards
+      print-across,
+    900ms var(--ease-out) var(--print-delay) backwards phosphor;
+}
+
+.printout.printing::after,
+.printout.printing-line::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--glow);
+  opacity: 0;
+}
+
+.printout.printing::after {
+  inset: 0 0 auto;
+  height: 2px;
+  animation:
+    var(--print) steps(var(--steps), jump-start) var(--print-delay) backwards
+      bar-down,
+    160ms linear calc(var(--print-delay) + var(--print)) backwards bar-off;
+}
+
+.printout.printing-line::after {
+  top: 0;
+  width: 0.55em;
+  height: 1lh;
+  animation:
+    var(--print) steps(var(--steps), jump-start) var(--print-delay) backwards
+      bar-across,
+    160ms linear calc(var(--print-delay) + var(--print)) backwards bar-off;
+}
+
+@keyframes print-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes print-across {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes phosphor {
+  from {
+    text-shadow:
+      0 0 10px var(--glow),
+      0 0 2px var(--glow);
+  }
+  to {
+    text-shadow: 0 0 0 transparent;
+  }
+}
+
+@keyframes bar-down {
+  from {
+    opacity: 1;
+    top: 0;
+  }
+  to {
+    opacity: 1;
+    top: calc(100% - 2px);
+  }
+}
+
+@keyframes bar-across {
+  from {
+    opacity: 1;
+    left: 0;
+  }
+  to {
+    opacity: 1;
+    left: calc(100% - 0.55em);
+  }
+}
+
+@keyframes bar-off {
+  from {
+    opacity: 1;
+  }
+}
+
+/* With the console up, a page change behind it is one cross-fade of the whole
+   page under the backdrop, and the console, named on its own, stays still on
+   top. Otherwise the page's own transition would play over the console. */
+html.console-open * {
+  view-transition-name: none !important;
+}
+
+html.console-open .console-panel {
+  view-transition-name: console !important;
+}
+
+html.console-open::view-transition-group(console),
+html.console-open::view-transition-new(console) {
+  animation: none;
+}
+
+html.console-open::view-transition-old(console) {
+  display: none;
+}
+
+html.console-open::view-transition-old(root) {
+  animation: var(--dur-base) var(--ease-out) both vt-fade reverse;
+}
+
+html.console-open::view-transition-new(root) {
+  animation: var(--dur-slow) var(--ease-out) both vt-fade;
+}
+
+/* Theme switches are instant; nothing should animate its way to a new color.
+   Only the switch's own block travels. */
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}
+
+.theme-switching .theme-switch-thumb {
+  transition: translate 420ms cubic-bezier(0.7, -0.4, 0.3, 1.4) !important;
+}
+
+/* Theme sweep: the theme switch runs a view transition in which the new theme
+   is revealed top to bottom behind a scan line. The page moves as one, so no
+   part of it keeps a transition name of its own. */
+html.theme-sweep * {
+  view-transition-name: none !important;
+}
+
+html.theme-sweep::view-transition-old(root) {
+  animation: none;
+}
+
+html.theme-sweep::view-transition-new(root) {
+  animation: theme-sweep 700ms cubic-bezier(0.75, 0, 0.25, 1) both;
+}
+
+@keyframes theme-sweep {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.scan-line {
+  position: fixed;
+  inset: -4px 0 auto;
+  z-index: 100;
+  height: 2px;
+  pointer-events: none;
+  background: var(--accent);
+  box-shadow: 0 0 14px 2px var(--accent);
+  animation: scan-line 700ms cubic-bezier(0.75, 0, 0.25, 1) both;
+}
+
+@keyframes scan-line {
+  to {
+    translate: 0 calc(100dvh + 1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
