@@ -19,8 +19,8 @@ export const projects: Project[] = [
     year: 2026,
     featured: true,
     summary: {
-      en: 'A weather CLI for any place on Earth: “npx skycast Istanbul” and that’s it. The current weather comes with a small pixel sky drawn from the readings, which moves for a few seconds: rain leaning with the wind, snow settling, the moon in its phase. Daily and hourly forecasts, air quality and pollen, a wttr.in-style status-bar line and an MCP server for AI assistants come with it. No API key: the data comes from Open-Meteo, and the last answer is kept for when the network is down.',
-      tr: 'Dünyanın her yeri için bir hava durumu CLI’ı: “npx skycast Istanbul” yazman yeterli. Anlık durumun yanında değerlerden çizilen ve birkaç saniye hareket eden küçük bir piksel gökyüzü var: rüzgârla eğilen yağmur, yere çöken kar, evresindeki ay. Günlük ve saatlik tahminler, hava kalitesi ve polen, wttr.in tarzı bir durum çubuğu satırı ve yapay zekâ asistanları için bir MCP sunucusu da içinde. API anahtarı gerekmiyor: veri Open-Meteo’dan geliyor ve ağ yokken son yanıt önbellekten gösteriliyor.',
+      en: 'A weather CLI for any place on Earth: “npx skycast Istanbul” and that’s it. The current weather comes with a small pixel sky drawn from the readings, which plays for a moment when the weather is new: rain leaning with the wind, snow settling, the moon in its phase. Daily and hourly forecasts, air quality and pollen, a wttr.in-style status-bar line and an MCP server for AI assistants come with it. No API key: the data comes from Open-Meteo, and the last answer is kept for when the network is down.',
+      tr: 'Dünyanın her yeri için bir hava durumu CLI’ı: “npx skycast Istanbul” yazman yeterli. Anlık durumun yanında değerlerden çizilen ve hava değiştiğinde bir an hareketlenen küçük bir piksel gökyüzü var: rüzgârla eğilen yağmur, yere çöken kar, evresindeki ay. Günlük ve saatlik tahminler, hava kalitesi ve polen, wttr.in tarzı bir durum çubuğu satırı ve yapay zekâ asistanları için bir MCP sunucusu da içinde. API anahtarı gerekmiyor: veri Open-Meteo’dan geliyor ve ağ yokken son yanıt önbellekten gösteriliyor.',
     },
     why: {
       en: 'Most weather CLIs are a curl one-liner or a thin API wrapper. I wanted one built like a product: output that stays readable in a narrow window and in a pipe, errors that say what to do next, and a test suite that proves it.',
@@ -32,18 +32,22 @@ export const projects: Project[] = [
     },
     highlights: {
       en: [
-        'A sky drawn from the readings that moves for a moment, rain, snow, fog and lightning included; skycast live fills the terminal with it',
+        'A sky drawn from the readings that plays for a moment when the weather is new, rain, snow, fog and lightning included; skycast live fills the terminal with it',
         'Air quality and pollen, and a line when the next hours bring rain, strong gusts or a much warmer or colder day',
         'An MCP server with six read-only weather tools for Claude, Cursor, VS Code and others',
         'A status-bar line in wttr.in’s % codes, answered from the cache at once',
+        'A light theme for light terminals, keeping text at 4.5:1 contrast',
+        'With no place given, the city your time zone is named after, with no IP lookup',
         'English and Turkish throughout, versioned --json output and shell completion',
         'One bundled file with no runtime dependencies, and no telemetry',
       ],
       tr: [
-        'Değerlerden çizilen ve bir an hareket eden gökyüzü: yağmur, kar, sis ve şimşek dahil; skycast live terminali onunla dolduruyor',
+        'Değerlerden çizilen ve hava değiştiğinde bir an hareketlenen gökyüzü: yağmur, kar, sis ve şimşek dahil; skycast live terminali onunla dolduruyor',
         'Hava kalitesi ve polen; önümüzdeki saatler yağmur, sert rüzgâr ya da çok daha sıcak veya soğuk bir gün getirirse tek satırlık bir not',
         'Claude, Cursor, VS Code ve diğerleri için altı salt okunur hava durumu aracı sunan bir MCP sunucusu',
         'wttr.in’in % kodlarıyla durum çubuğu satırı; önbellekten anında yanıt veriyor',
+        'Açık arka planlı terminaller için metni 4.5:1 kontrastta tutan açık tema',
+        'Yer verilmezse IP sorgusu yapmadan saat diliminin adını aldığı şehir',
         'Baştan sona İngilizce ve Türkçe, sürümlü --json çıktısı ve kabuk tamamlama',
         'Çalışma zamanı bağımlılığı olmayan tek bir paket dosyası; telemetri yok',
       ],
@@ -75,8 +79,8 @@ export const projects: Project[] = [
           tr: 'Gerçek yanıtlarla test',
         },
         body: {
-          en: 'Over 750 tests run on recorded Open-Meteo responses: snapshot views, a layout sweep from 24 to 160 columns, and end-to-end runs of the built CLI and its MCP server, on Linux, macOS and Windows with Node 22, 24 and 26.',
-          tr: '750’yi aşkın test kaydedilmiş gerçek Open-Meteo yanıtları üzerinde çalışıyor: görünüm snapshot’ları, 24’ten 160 sütuna genişlik taraması ve derlenmiş CLI’ın ve MCP sunucusunun uçtan uca çalıştırılması; Linux, macOS ve Windows’ta Node 22, 24 ve 26 ile.',
+          en: 'Over 800 tests run on recorded Open-Meteo responses: snapshot views, a layout sweep from 24 to 160 columns, and end-to-end runs of the built CLI and its MCP server, on Linux, macOS and Windows with Node 22, 24 and 26.',
+          tr: '800’ü aşkın test kaydedilmiş gerçek Open-Meteo yanıtları üzerinde çalışıyor: görünüm snapshot’ları, 24’ten 160 sütuna genişlik taraması ve derlenmiş CLI’ın ve MCP sunucusunun uçtan uca çalıştırılması; Linux, macOS ve Windows’ta Node 22, 24 ve 26 ile.',
         },
       },
     ],
